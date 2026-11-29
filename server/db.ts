@@ -187,6 +187,12 @@ export function deleteSession(id: string): boolean {
   return Number(result.changes) > 0
 }
 
+/** Remove one message, for a turn that never produced an answer. */
+export function deleteMessage(id: number): boolean {
+  const result = database().prepare('delete from messages where id = ?').run(id)
+  return Number(result.changes) > 0
+}
+
 export function updateSession(
   id: string,
   patch: { title?: string; term?: string; direction?: Direction },

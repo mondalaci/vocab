@@ -140,6 +140,9 @@ async function send(mode: 'new' | 'continue' = 'new'): Promise<void> {
   controller = active
 
   let completed = false
+  // An error already has its own toast; the generic empty-answer toast below
+  // must not stack on top of it and hide the actual cause.
+  let reported = false
 
   try {
     await chat(
@@ -166,6 +169,7 @@ async function send(mode: 'new' | 'continue' = 'new'): Promise<void> {
   } catch (error) {
     answer.streaming = false
     if (!active.signal.aborted) {
+      reported = true
       const message = error instanceof Error ? error.message : 'The look-up failed.'
       toast(message, 'error', 6000)
       if (!answer.content) bubbles.value = bubbles.value.filter((bubble) => bubble !== answer)
@@ -178,7 +182,9 @@ async function send(mode: 'new' | 'continue' = 'new'): Promise<void> {
     // or the model said nothing) should not leave an empty card behind.
     if (!answer.content.trim()) {
       bubbles.value = bubbles.value.filter((bubble) => bubble !== answer)
-      if (!active.signal.aborted) toast('No answer came back — try again.', 'error', 5000)
+      if (!active.signal.aborted && !reported) {
+        toast('No answer came back — try again.', 'error', 5000)
+      }
     }
     scrollToEnd()
   }

@@ -5,6 +5,7 @@ import { projectRoot, type Loaded, type VocabConfig } from './config.js'
 import {
   addMessage,
   createSession,
+  deleteMessage,
   deleteSession,
   getSession,
   listSessions,
@@ -155,19 +156,46 @@ export function createService(config: VocabConfig, loaded: Loaded): Service {
     })
 
     let answer = ''
-    const result = await streamChat(
-      config,
-      buildMessages(config, direction, history),
-      {
-        onDelta: (chunk) => {
-          answer += chunk
-          emit({ type: 'delta', text: chunk })
-        },
+    const sink = {
+      onDelta: (chunk: string) => {
+        answer += chunk
+        emit({ type: 'delta', text: chunk })
       },
-      signal,
+    }
+    const messages = buildMessages(config, direction, history)
+
+    let result = await streamChat(config, messages, sink, signal)
+
+    // An empty completion is almost always a provider hiccup: OpenRouter
+    // answers 200 OK and streams nothing. Retry once — except when the budget
+    // ran out, where the same request would only run out of budget again.
+    if (!answer.trim() && result.finishReason !== 'length') {
+      console.warn(
+        `[chat] empty answer from ${result.model} (finish_reason=${result.finishReason ?? 'none'}) — retrying once`,
+      )
+      answer = ''
+      result = await streamChat(config, messages, sink, signal)
+    }
+
+    if (answer.trim()) {
+      addMessage(sessionId, 'assistant', answer)
+      emit({ type: 'done', usage: result.usage, model: result.model })
+      return
+    }
+
+    // Nothing came back at all: put the transcript back the way it was, so a
+    // failed look-up does not leave a one-message thread in the sidebar.
+    console.warn(
+      `[chat] no answer from ${result.model} (finish_reason=${result.finishReason ?? 'none'}, usage=${JSON.stringify(result.usage)}) — dropping the turn`,
     )
-    if (answer.trim()) addMessage(sessionId, 'assistant', answer)
-    emit({ type: 'done', usage: result.usage, model: result.model })
+    if (fresh) deleteSession(sessionId)
+    else if (userMessageId !== null) deleteMessage(userMessageId)
+
+    throw new LookupError(
+      `No answer came back — try again. (empty completion from ${result.model}` +
+        `${result.finishReason ? `, finish_reason ${result.finishReason}` : ''})`,
+      502,
+    )
   }
 
   async function speak(input: SpeakRequest): Promise<SpeakResult> {
