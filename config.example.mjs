@@ -25,10 +25,11 @@ export default {
     temperature: 0.25,
     /**
      * Cap for one reply, answer *and* hidden reasoning together (some providers
-     * think for hundreds of tokens even at effort 'low'). It is a ceiling, not a
-     * charge: only the tokens actually generated are billed.
+     * think for hundreds or even thousands of tokens at effort 'low'). It is a
+     * ceiling, not a charge: only the tokens actually generated are billed, and
+     * the overlay stays under ~150 words, so this is headroom, not output size.
      */
-    maxTokens: 2200,
+    maxTokens: 10000,
     /** Dictionary work needs almost no thinking budget. */
     reasoning: { effort: 'low', exclude: true },
     appName: 'vocab',
