@@ -56,6 +56,15 @@ function titleFrom(text: string): string {
   return clipped.length > 60 ? `${clipped.slice(0, 57)}…` : clipped
 }
 
+/** How much of the completion budget the provider hid behind reasoning. */
+function reasoningTokens(usage: Record<string, unknown> | null): number | null {
+  if (!usage) return null
+  const details = usage.completion_tokens_details
+  if (!details || typeof details !== 'object') return null
+  const value = (details as Record<string, unknown>).reasoning_tokens
+  return typeof value === 'number' ? value : null
+}
+
 function version(): string | null {
   try {
     const pkg = JSON.parse(
@@ -166,15 +175,20 @@ export function createService(config: VocabConfig, loaded: Loaded): Service {
 
     let result = await streamChat(config, messages, sink, signal)
 
-    // An empty completion is almost always a provider hiccup: OpenRouter
-    // answers 200 OK and streams nothing. Retry once — except when the budget
-    // ran out, where the same request would only run out of budget again.
-    if (!answer.trim() && result.finishReason !== 'length') {
+    // An empty completion is a provider hiccup, not a bad question. It has two
+    // shapes: OpenRouter answers 200 OK and streams nothing at all, or the
+    // provider spends the whole max_tokens budget on hidden reasoning
+    // (finish_reason 'length') and streams no visible text. Both are worth one
+    // retry, and the second one needs thinking switched off: repeating the same
+    // request would only run out of budget the same way.
+    if (!answer.trim()) {
+      const spentOnReasoning = reasoningTokens(result.usage)
       console.warn(
-        `[chat] empty answer from ${result.model} (finish_reason=${result.finishReason ?? 'none'}) — retrying once`,
+        `[chat] empty answer from ${result.model} (finish_reason=${result.finishReason ?? 'none'}` +
+          `${spentOnReasoning === null ? '' : `, reasoning_tokens=${spentOnReasoning}`}) — retrying without reasoning`,
       )
       answer = ''
-      result = await streamChat(config, messages, sink, signal)
+      result = await streamChat(config, messages, sink, signal, { noReasoning: true })
     }
 
     if (answer.trim()) {
@@ -191,9 +205,11 @@ export function createService(config: VocabConfig, loaded: Loaded): Service {
     if (fresh) deleteSession(sessionId)
     else if (userMessageId !== null) deleteMessage(userMessageId)
 
+    const spentOnReasoning = reasoningTokens(result.usage)
     throw new LookupError(
-      `No answer came back — try again. (empty completion from ${result.model}` +
-        `${result.finishReason ? `, finish_reason ${result.finishReason}` : ''})`,
+      `No answer came back — try again. (${result.model} streamed no text` +
+        `${result.finishReason ? `, finish_reason ${result.finishReason}` : ''}` +
+        `${spentOnReasoning === null ? '' : `, ${spentOnReasoning} reasoning tokens`})`,
       502,
     )
   }

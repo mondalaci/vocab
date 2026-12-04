@@ -23,7 +23,12 @@ export default {
     baseUrl: 'https://openrouter.ai/api/v1',
     model: 'deepseek/deepseek-v4.1-flash',
     temperature: 0.25,
-    maxTokens: 1400,
+    /**
+     * Cap for one reply, answer *and* hidden reasoning together (some providers
+     * think for hundreds of tokens even at effort 'low'). It is a ceiling, not a
+     * charge: only the tokens actually generated are billed.
+     */
+    maxTokens: 2200,
     /** Dictionary work needs almost no thinking budget. */
     reasoning: { effort: 'low', exclude: true },
     appName: 'vocab',

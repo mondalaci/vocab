@@ -52,9 +52,19 @@ function safeParse(value: string): Chunk | undefined {
   }
 }
 
-function buildBody(config: VocabConfig, messages: Turn[]) {
+export interface ChatOptions {
+  /** Ask for no thinking at all, so every token of the budget goes to the answer. */
+  noReasoning?: boolean
+}
+
+function buildBody(config: VocabConfig, messages: Turn[], options: ChatOptions = {}) {
   const { openrouter } = config
   const reasoning = openrouter.reasoning ?? {}
+  const reasoningBody = options.noReasoning
+    ? { reasoning: { enabled: false } }
+    : reasoning.effort
+      ? { reasoning: { effort: reasoning.effort, exclude: reasoning.exclude !== false } }
+      : {}
   return {
     model: openrouter.model,
     messages,
@@ -62,9 +72,7 @@ function buildBody(config: VocabConfig, messages: Turn[]) {
     temperature: openrouter.temperature,
     max_tokens: openrouter.maxTokens,
     usage: { include: true },
-    ...(reasoning.effort
-      ? { reasoning: { effort: reasoning.effort, exclude: reasoning.exclude !== false } }
-      : {}),
+    ...reasoningBody,
   }
 }
 
@@ -73,6 +81,7 @@ export async function streamChat(
   messages: Turn[],
   sink: StreamSink,
   signal?: AbortSignal,
+  options: ChatOptions = {},
 ): Promise<ChatResult> {
   const { openrouter } = config
   if (!openrouter.apiKey) {
@@ -93,7 +102,7 @@ export async function streamChat(
   const response = await fetch(`${openrouter.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
     method: 'POST',
     headers,
-    body: JSON.stringify(buildBody(config, messages)),
+    body: JSON.stringify(buildBody(config, messages, options)),
     signal,
   })
 
