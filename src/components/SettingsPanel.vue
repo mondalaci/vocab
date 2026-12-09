@@ -120,12 +120,12 @@ function quit(): void {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 6px 18px 18px;
+  padding: 4px 12px 12px;
 }
 
 .group {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line-soft);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .group:last-child {
@@ -134,10 +134,10 @@ function quit(): void {
 
 .group__label {
   display: block;
-  margin-bottom: 8px;
-  color: var(--dim);
-  font-size: 11.5px;
-  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -149,22 +149,22 @@ function quit(): void {
 }
 
 .select__chevron {
-  color: var(--dim);
+  color: var(--muted);
 }
 
 :deep(.select__content) {
   z-index: 60;
   max-height: 40vh;
   overflow: hidden;
-  background: var(--card-2);
+  background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 45%);
 }
 
 :deep(.select__viewport) {
   max-height: 40vh;
-  padding: 6px;
+  padding: 4px;
   overflow-y: auto;
 }
 
@@ -172,15 +172,15 @@ function quit(): void {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 9px;
-  border-radius: 8px;
-  font-size: 14px;
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  font-size: 13px;
   outline: none;
   cursor: pointer;
 }
 
 :deep(.select__item[data-highlighted]) {
-  background: #1c1c24;
+  background: #262b34;
 }
 
 :deep(.select__tick) {
@@ -188,8 +188,8 @@ function quit(): void {
 }
 
 .hint {
-  margin: 8px 0 0;
-  color: var(--dimmer);
+  margin: 6px 0 0;
+  color: var(--faint);
   font-size: 12px;
 }
 
@@ -204,7 +204,7 @@ function quit(): void {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 7px 0;
+  padding: 5px 0;
 }
 
 .toggles__text {
@@ -213,84 +213,90 @@ function quit(): void {
 }
 
 .toggles__label {
-  font-size: 14.5px;
+  font-size: 13.5px;
 }
 
 .toggles__hint {
-  color: var(--dim);
+  color: var(--muted);
   font-size: 12px;
 }
 
 .switch {
   flex: none;
-  width: 44px;
-  height: 26px;
-  background: var(--card-2);
+  width: 36px;
+  height: 20px;
+  background: var(--field);
   border: 1px solid var(--line);
   border-radius: 999px;
-  transition: background 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .switch[data-state='checked'] {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: #2b3d5f;
+  border-color: #3d5a8f;
 }
 
 .switch__thumb {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
   margin-left: 2px;
-  background: var(--fg);
+  background: var(--muted);
   border-radius: 50%;
-  transition: transform 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .switch[data-state='checked'] .switch__thumb {
-  background: var(--accent-ink);
-  transform: translateX(18px);
+  background: var(--accent);
+  transform: translateX(16px);
 }
 
 .facts {
   display: grid;
-  grid-template-columns: 5.5rem 1fr;
-  gap: 4px 12px;
+  grid-template-columns: 5rem 1fr;
+  gap: 3px 10px;
   margin: 0;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .facts dt {
-  color: var(--dim);
+  color: var(--muted);
 }
 
 .facts dd {
   margin: 0;
-  color: var(--fg);
+  color: var(--text);
   word-break: break-word;
 }
 
 .facts__path {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 11.5px;
-  color: var(--dimmer) !important;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--faint) !important;
 }
 
 .warn {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--warn);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .ghost {
-  margin-top: 12px;
-  min-height: 34px;
-  padding: 0 14px;
-  color: var(--dim);
-  background: var(--card-2);
-  border-radius: 9px;
+  margin-top: 10px;
+  min-height: 28px;
+  padding: 0 10px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
 }
 
 .ghost:hover {
-  color: var(--fg-strong);
+  color: var(--text);
+  border-color: #454e5e;
 }
 </style>

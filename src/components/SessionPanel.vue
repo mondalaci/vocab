@@ -90,9 +90,9 @@ function remove(id: string): void {
 
 .panel__head {
   display: flex;
-  gap: 8px;
-  padding: 12px 14px 10px;
-  border-bottom: 1px solid var(--line-soft);
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgb(35 39 47 / 70%);
 }
 
 .panel__search {
@@ -103,12 +103,13 @@ function remove(id: string): void {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 8px 8px 12px;
+  padding: 4px 6px 8px;
 }
 
 .panel__empty {
-  margin: 8vh 0 0;
-  color: var(--dim);
+  margin: 6vh 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
   text-align: center;
 }
 
@@ -121,58 +122,57 @@ function remove(id: string): void {
 .row {
   display: flex;
   align-items: center;
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .row[data-active='true'] {
-  background: #16161c;
+  background: #262b34;
 }
 
 .row:hover {
-  background: var(--card-2);
+  background: var(--panel);
 }
 
 .row__main {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
-  padding: 9px 10px;
+  padding: 6px 8px;
   text-align: left;
 }
 
 .row__term {
   overflow: hidden;
-  color: var(--fg-strong);
-  font-size: 15px;
+  color: var(--text);
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .row__meta {
   display: flex;
-  gap: 10px;
-  color: var(--dimmer);
-  font-size: 11.5px;
+  gap: 8px;
+  color: var(--faint);
+  font-size: 11px;
 }
 
 .row__dir {
-  color: var(--dim);
-  font-family: ui-monospace, Menlo, monospace;
+  color: var(--muted);
 }
 
 .row__remove {
   flex: none;
-  padding: 6px 10px;
-  color: var(--dimmer);
-  border-radius: 8px;
-  font-size: 12px;
+  padding: 4px 8px;
+  color: var(--faint);
+  border-radius: var(--radius);
+  font-size: 11px;
 }
 
 .row__remove:hover,
 .row__remove[data-confirm='true'] {
   color: var(--danger);
-  background: #1c1416;
+  background: rgb(224 108 117 / 12%);
 }
 </style>

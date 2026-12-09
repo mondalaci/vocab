@@ -365,13 +365,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="stage">
-    <div class="scrim" @click="hide" />
-
+  <div class="stage" @click.self="hide">
     <main class="card" role="dialog" aria-label="vocab lookup">
       <header class="head">
         <div class="head__left">
-          <strong class="head__title"><span class="head__v">v</span>ocab</strong>
+          <strong class="head__title">vocab</strong>
           <button
             class="pill pill--dir"
             :title="`Translate the other way round (${languagePair.source} is the source language)`"
@@ -403,7 +401,7 @@ onBeforeUnmount(() => {
           >
             <span aria-hidden="true">⚙</span><span class="sr-only">Settings</span>
           </button>
-          <button class="icon-btn" title="Hide (Esc)" @click="hide">
+          <button class="icon-btn icon-btn--close" title="Hide (Esc)" @click="hide">
             <span aria-hidden="true">✕</span><span class="sr-only">Hide</span>
           </button>
         </nav>
@@ -459,60 +457,70 @@ onBeforeUnmount(() => {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 3vh 3vw;
+  /* The screen behind stays undimmed; only the card is drawn. */
+  padding: 1.5vh 1.5vw;
 }
 
-.scrim {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, var(--scrim));
-}
-
+/* The window's surface, like Slate's: opaque, square, and framed by one grey
+   pixel. A shadow is all the separation it gets, because nothing darkens the
+   screen behind it. */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(60rem, 94vw);
-  height: min(46rem, 88vh);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+  /* No fixed width: the card takes what its content needs, between a floor and
+     a readable ceiling, so a short look-up is a small box. */
+  width: fit-content;
+  min-width: min(30rem, 96vw);
+  max-width: min(42rem, 96vw);
+  height: min(46rem, 94vh);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 45%);
   overflow: hidden;
 }
 
+/* The bar is the title and the handle, as in Slate: the brand recedes, the
+   controls sit at the right edge. */
 .head {
+  flex: 0 0 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px 10px;
-  border-bottom: 1px solid var(--line-soft);
+  gap: 10px;
+  height: 36px;
+  padding: 0 5px 0 12px;
+  background: var(--bar);
+  border-bottom: 1px solid rgb(35 39 47 / 70%);
 }
 
 .head__left,
 .head__right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
-.head__title {
-  font-size: 15px;
-  letter-spacing: 0.01em;
+.head__right {
+  gap: 2px;
 }
 
-/* The wordmark's first letter carries the accent: the header has one blue
-   touch, on the word itself, instead of a glyph standing beside it. */
-.head__v {
-  color: var(--accent);
+.head__title {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6c7584;
+  pointer-events: none;
 }
 
 .head__term {
   overflow: hidden;
-  color: var(--dim);
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -521,24 +529,24 @@ onBeforeUnmount(() => {
    way round the thread runs is the side that is lit: the source language is
    bright, the target recedes. */
 .pill__side--source {
-  color: var(--fg);
+  color: var(--text);
 }
 
 .pill:hover .pill__side--source {
-  color: var(--fg-strong);
+  color: #ffffff;
 }
 
 .pill__arrow {
-  color: var(--dimmer);
+  color: var(--faint);
 }
 
-/* An indeterminate bar under the header: the look-up is running, and the answer
-   itself streams into the transcript below. */
+/* A hairline under the header: the look-up is running, and the answer itself
+   streams into the transcript below. */
 .progress {
   position: relative;
   flex: none;
-  height: 2px;
-  background: var(--line-soft);
+  height: 1px;
+  background: var(--line);
   overflow: hidden;
 }
 
@@ -570,12 +578,13 @@ onBeforeUnmount(() => {
 
 .foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  padding: 9px 14px 11px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--dimmer);
-  font-size: 11.5px;
+  gap: 4px 12px;
+  padding: 4px 12px 5px;
+  border-top: 1px solid rgb(35 39 47 / 70%);
+  color: var(--faint);
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -590,21 +599,22 @@ onBeforeUnmount(() => {
 
 .foot__model {
   overflow: hidden;
-  color: var(--dimmer);
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 11px;
+  margin-left: auto;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10px;
   text-overflow: ellipsis;
 }
 
 .toasts {
   position: absolute;
   left: 50%;
-  bottom: 5vh;
+  bottom: 3vh;
   z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -613,13 +623,13 @@ onBeforeUnmount(() => {
 
 .toast {
   max-width: 34rem;
-  padding: 9px 14px;
-  background: #17171d;
+  padding: 6px 10px;
+  background: var(--panel);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: 10px;
-  font-size: 13.5px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius-lg);
+  font-size: 12px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 45%);
 }
 
 .toast--success {

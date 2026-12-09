@@ -113,7 +113,7 @@ defineExpose({ focus: () => input.value?.focus() })
 .transcript {
   flex: 1;
   min-height: 0;
-  padding: 16px 18px 4px;
+  padding: 10px 12px 4px;
   overflow-y: auto;
 }
 
@@ -121,89 +121,97 @@ defineExpose({ focus: () => input.value?.focus() })
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8vh 4px 0;
-  color: var(--dim);
+  padding: 6vh 2px 0;
+  color: var(--muted);
 }
 
 .empty__lead {
   margin: 0;
-  color: var(--fg);
-  font-size: 17px;
+  color: var(--text);
+  font-size: 15px;
 }
 
 .empty__sub {
   margin: 0;
-  max-width: 34rem;
-  font-size: 13.5px;
-  line-height: 1.6;
+  max-width: 36rem;
+  font-size: 13px;
+  line-height: 1.65;
 }
 
 .empty__recent {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
+  gap: 5px;
+  margin-top: 12px;
 }
 
+/* The user's own words, in the raised panel colour Slate uses for its fields. */
 .said {
-  margin: 12px 0 10px auto;
+  margin: 10px 0 8px auto;
   width: fit-content;
-  max-width: 70%;
-  padding: 7px 12px;
-  color: var(--fg-strong);
-  background: var(--card-3);
-  border-radius: 12px 12px 3px 12px;
-  font-size: 14.5px;
+  max-width: 72%;
+  padding: 5px 10px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg) var(--radius-lg) 2px var(--radius-lg);
+  font-size: 14px;
 }
 
 .composer {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
-  padding: 12px 14px 4px;
-  border-top: 1px solid var(--line-soft);
+  gap: 8px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid rgb(35 39 47 / 70%);
 }
 
 .composer__input {
   flex: 1;
   min-height: var(--tap);
   max-height: 26vh;
-  padding: 11px 13px;
-  font-size: 15.5px;
-  line-height: 1.45;
+  padding: 6px 10px;
+  font-size: 14px;
+  line-height: 1.5;
   resize: none;
 }
 
+/* Slate's primary button: a muted blue plate with a brighter border, never a
+   saturated fill. */
 .composer__go {
   flex: none;
   min-height: var(--tap);
-  padding: 0 18px;
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-radius: 10px;
-  font-weight: 650;
+  padding: 0 14px;
+  color: var(--text);
+  background: #2b3d5f;
+  border: 1px solid #3d5a8f;
+  border-radius: var(--radius-lg);
+}
+
+.composer__go:not(:disabled):hover {
+  border-color: var(--accent);
 }
 
 .composer__go:disabled,
 .composer__follow:disabled {
-  color: var(--dimmer);
-  background: var(--card-2);
+  color: var(--faint);
+  background: transparent;
+  border-color: var(--line);
   cursor: default;
 }
 
 .composer__follow {
   flex: none;
   min-height: var(--tap);
-  padding: 0 14px;
-  color: var(--dim);
+  padding: 0 12px;
+  color: var(--muted);
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  font-weight: 550;
+  border-radius: var(--radius-lg);
 }
 
 .composer__follow:not(:disabled):hover {
-  color: var(--fg);
-  border-color: var(--dim);
+  color: var(--text);
+  border-color: #454e5e;
 }
 </style>

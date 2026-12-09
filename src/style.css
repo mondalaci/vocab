@@ -1,30 +1,40 @@
 /* vocab overlay — a keyboard-first window over whatever is already on
-   screen. Everything is tuned for glancing: high contrast text, no chrome that
-   is not earning its space, and a pitch-black card so it does not light up the
-   room the way a white dialog would. */
+   screen. The look follows the Slate note taker: one opaque blue-grey surface,
+   a one-pixel grey frame, no translucency and no dimming of what is behind it.
+   Everything is tuned for glancing: high contrast text, compact chrome, and no
+   decoration that is not earning its space. */
+
+/* The one font the interface is set in, carried with the app rather than hoped
+   for from the system. SIL Open Font License, see assets/JetBrainsMono-OFL.txt. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./assets/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
-  --bg: #000000;
-  --card: #0b0b0d;
-  --card-2: #131317;
-  /* Raised one step above --card-2: the bubble that echoes the user's own
-     query has to be findable at a glance, and --card-2 on --card is not. */
-  --card-3: #2b2b35;
-  --line: #22222a;
-  --line-soft: #1a1a20;
-  --fg: #ececec;
-  --fg-strong: #ffffff;
-  --dim: #8f8f98;
-  --dimmer: #5f5f68;
-  --accent: #8ab4ff;
-  --accent-ink: #061229;
-  --warn: #ffb454;
-  --danger: #ff7b7b;
-  --ok: #78d18c;
-  --radius: 12px;
-  --radius-lg: 18px;
-  --tap: 44px;
-  --scrim: 0.55;
+  color-scheme: dark;
+  --bg: #1a1d23;
+  --panel: #22262e;
+  --field: #1b1f26;
+  --bar: #16191f;
+  --text: #dde2ea;
+  --muted: #858e9e;
+  --faint: #4c5464;
+  --line: #2f3540;
+  --edge: #4a515d;
+  --accent: #7aa2f7;
+  --danger: #e06c75;
+  --warn: #e5c07b;
+  --ok: #98c379;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --tap: 32px;
 }
 
 * {
@@ -38,14 +48,14 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
-  /* The Electron window is transparent; the scrim is drawn by the app. */
+  /* The Electron window is transparent; the card is the only thing drawn. */
   background: transparent;
-  color: var(--fg);
+  color: var(--text);
   overflow: hidden;
 }
 
 body {
-  font: 15px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font: 14px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
@@ -65,7 +75,7 @@ textarea {
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 button {
@@ -84,49 +94,63 @@ button {
 .icon-btn {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  color: var(--dim);
-  border-radius: 9px;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  color: #78818f;
+  border-radius: var(--radius);
+  font-size: 14px;
+  line-height: 1;
   transition:
-    color 0.12s ease,
-    background 0.12s ease;
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
 .icon-btn:hover,
 .icon-btn[data-active='true'] {
-  color: var(--fg-strong);
-  background: var(--card-2);
+  color: var(--text);
+  background: rgb(255 255 255 / 8%);
+}
+
+.icon-btn[data-active='true'] {
+  color: var(--accent);
+  background: rgb(122 162 247 / 14%);
+}
+
+.icon-btn--close:hover {
+  color: #f0a1a7;
+  background: rgb(224 108 117 / 18%);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 28px;
-  padding: 0 9px;
-  color: var(--dim);
-  background: var(--card-2);
-  border-radius: 8px;
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
+  min-height: 24px;
+  padding: 0 8px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .chip:hover {
-  color: var(--fg-strong);
-  background: #1d1d24;
+  color: var(--text);
+  border-color: #3b4351;
 }
 
 .chip:disabled {
-  color: var(--dimmer);
+  color: var(--faint);
   background: transparent;
   cursor: default;
 }
 
 .chip svg {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -135,46 +159,56 @@ button {
 }
 
 .chip--active {
-  color: var(--accent-ink);
-  background: var(--accent);
+  color: var(--accent);
+  border-color: #3d5a8f;
+  background: #2b3d5f;
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 10px;
-  color: var(--dim);
-  background: var(--card-2);
+  height: 24px;
+  padding: 0 8px;
+  color: var(--muted);
+  background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-lg);
   font-size: 12px;
 }
 
 .pill:hover {
-  color: var(--fg-strong);
-  border-color: #2f2f3a;
+  color: var(--text);
+  border-color: #3b4351;
 }
 
 .field {
   width: 100%;
-  min-height: 38px;
-  padding: 8px 11px;
-  color: var(--fg-strong);
-  background: var(--card-2);
+  min-height: 30px;
+  padding: 5px 9px;
+  color: var(--text);
+  background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
+  font-size: 13px;
+}
+
+.field::placeholder {
+  color: var(--faint);
 }
 
 .field:focus {
-  border-color: #35496f;
+  border-color: var(--accent);
   outline: none;
+}
+
+.field::selection {
+  background: rgb(122 162 247 / 26%);
 }
 
 .scroll {
   scrollbar-width: thin;
-  scrollbar-color: #2a2a33 transparent;
+  scrollbar-color: var(--line) transparent;
 }
 
 .scroll::-webkit-scrollbar {
@@ -182,20 +216,20 @@ button {
 }
 
 .scroll::-webkit-scrollbar-thumb {
-  background: #2a2a33;
+  background: var(--line);
   border: 3px solid transparent;
   background-clip: content-box;
   border-radius: 999px;
 }
 
 kbd {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 11px;
-  color: var(--dim);
-  background: var(--card-2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 1px 4px;
+  border-radius: var(--radius-sm);
+  padding: 0 4px;
 }
 
 .sr-only {

@@ -40,8 +40,8 @@ function onClick(event: MouseEvent): void {
 
 <style scoped>
 .answer {
-  padding: 2px 0 14px;
-  border-bottom: 1px solid var(--line-soft);
+  padding: 2px 0 12px;
+  border-bottom: 1px solid var(--line);
 }
 
 .answer:last-child {
@@ -49,8 +49,8 @@ function onClick(event: MouseEvent): void {
 }
 
 .md {
-  color: var(--fg-strong);
-  font-size: 16px;
+  color: var(--text);
+  font-size: 14.5px;
   line-height: 1.6;
   word-break: break-word;
 }
@@ -67,7 +67,7 @@ function onClick(event: MouseEvent): void {
 
 .md :deep(strong) {
   color: var(--accent);
-  font-weight: 650;
+  font-weight: 600;
   /* Every bold word is a pronounce button; say so on hover. */
   cursor: pointer;
   border-radius: 3px;
@@ -76,15 +76,15 @@ function onClick(event: MouseEvent): void {
 .md :deep(strong:hover) {
   text-decoration: underline;
   text-decoration-style: dotted;
-  background: rgba(138, 180, 255, 0.1);
+  background: rgb(122 162 247 / 10%);
 }
 
 .md :deep(strong:active) {
-  background: rgba(138, 180, 255, 0.22);
+  background: rgb(122 162 247 / 22%);
 }
 
 .md :deep(em) {
-  color: var(--dim);
+  color: var(--muted);
   font-style: italic;
 }
 
@@ -100,9 +100,9 @@ function onClick(event: MouseEvent): void {
 
 .md :deep(code) {
   padding: 0.1em 0.35em;
-  background: var(--card-2);
-  border-radius: 5px;
-  font-family: ui-monospace, Menlo, monospace;
+  background: var(--panel);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
   font-size: 0.92em;
 }
 
