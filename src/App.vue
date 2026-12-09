@@ -466,11 +466,10 @@ onBeforeUnmount(() => {
   position: relative;
   display: flex;
   flex-direction: column;
-  /* No fixed width: the card takes what its content needs, between a floor and
-     a readable ceiling, so a short look-up is a small box. */
-  width: fit-content;
-  min-width: min(30rem, 96vw);
-  max-width: min(42rem, 96vw);
+  /* One width for the whole session. Sizing to the content made the card widen
+     as an answer streamed in, which read as the window itself changing size mid
+     look-up; the readable ceiling is now the width, small screens aside. */
+  width: min(48rem, 96vw);
   height: min(46rem, 94vh);
   background: var(--bg);
   border: 1px solid var(--edge);
