@@ -51,7 +51,12 @@ export default {
     enabled: true,
     /** Speech model on OpenRouter's /audio/speech endpoint. */
     model: 'google/gemini-3.8-flash-tts',
-    /** Prebuilt Gemini voice: Kore, Puck, Charon, Zephyr, Fenrir, Leda, ... */
+    /**
+     * Prebuilt Gemini voice: Kore, Puck, Charon, Zephyr, Fenrir, Leda, ...
+     * Both of this model's endpoints are Safety Retention, not ZDR, so the
+     * account has to allow Safety Retention for Google models in privacy
+     * settings — with a ZDR-only account it answers 404 and nothing speaks.
+     */
     voice: 'Kore',
     /** Optional delivery direction, e.g. 'calm and clear, slightly slow'. */
     instructions: '',

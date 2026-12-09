@@ -5,7 +5,7 @@ import { cacheRoot, type VocabConfig } from './config.js'
 
 /**
  * Speech synthesis through OpenRouter's OpenAI-compatible `/audio/speech`
- * endpoint. Gemini TTS only emits headerless PCM, so the bytes are wrapped in a
+ * endpoint. TTS models emit headerless PCM, so the bytes are wrapped in a
  * RIFF/WAVE header here — that is what makes the file playable by `paplay` on
  * the PC and by an <audio> element on the phone.
  */
