@@ -35,14 +35,13 @@ function submit(mode: 'new' | 'continue' = 'new'): void {
 }
 
 /**
- * Enter: a fresh translation. Ctrl+Enter / Shift+Enter: a follow-up in the
- * thread on screen. Alt+Enter is the way to type a line break instead.
+ * Enter: a fresh translation. Ctrl+Enter: a follow-up in the thread on screen.
+ * Shift+Enter falls through to the textarea, so it types a line break.
  */
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Enter' || event.altKey) return
+  if (event.key !== 'Enter' || event.altKey || event.shiftKey) return
   event.preventDefault()
-  const followUp = event.ctrlKey || event.metaKey || event.shiftKey
-  submit(followUp ? 'continue' : 'new')
+  submit(event.ctrlKey || event.metaKey ? 'continue' : 'new')
 }
 
 defineExpose({ focus: () => input.value?.focus() })
@@ -54,8 +53,9 @@ defineExpose({ focus: () => input.value?.focus() })
       <p class="empty__lead">Type a word in either language.</p>
       <p class="empty__sub">
         English or Hungarian — the direction is detected. <kbd>Enter</kbd> starts a new
-        translation, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <kbd>Shift</kbd>+<kbd>Enter</kbd>)
-        asks a follow-up like <em>vs haste</em> or <em>more examples</em> in the thread on screen.
+        translation, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> asks a follow-up like <em>vs haste</em>
+        or <em>more examples</em> in the thread on screen, and
+        <kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line.
       </p>
       <div v-if="starters.length" class="empty__recent">
         <button
@@ -86,7 +86,7 @@ defineExpose({ focus: () => input.value?.focus() })
       v-model="draft"
       class="field composer__input"
       rows="1"
-      placeholder="word or phrase — ↵ new, Ctrl+↵ follow-up, Alt+↵ newline"
+      placeholder="word or phrase — ↵ new, Ctrl+↵ follow-up, Shift+↵ newline"
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
@@ -99,7 +99,7 @@ defineExpose({ focus: () => input.value?.focus() })
         class="composer__follow"
         type="button"
         :disabled="!draft.trim()"
-        title="Ask a follow-up in this thread (Ctrl+Enter or Shift+Enter)"
+        title="Ask a follow-up in this thread (Ctrl+Enter)"
         @click="submit('continue')"
       >
         Follow up

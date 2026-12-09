@@ -435,11 +435,9 @@ onBeforeUnmount(() => {
       <footer class="foot">
         <span><kbd>↵</kbd> new</span>
         <span><kbd>Ctrl</kbd>+<kbd>↵</kbd> follow-up</span>
-        <span><kbd>Alt</kbd>+<kbd>↵</kbd> line break</span>
+        <span><kbd>Shift</kbd>+<kbd>↵</kbd> line break</span>
         <span><kbd>Alt</kbd>+<kbd>S</kbd> say</span>
         <span v-if="status"><kbd>{{ status.hotkey }}</kbd> toggle</span>
-        <span class="foot__grow" />
-        <span v-if="status?.tts.available" class="foot__model">{{ status.model }}</span>
       </footer>
     </main>
 
@@ -590,20 +588,6 @@ onBeforeUnmount(() => {
 
 .foot > span {
   flex: none;
-}
-
-.foot__grow {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.foot__model {
-  overflow: hidden;
-  margin-left: auto;
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: 10px;
-  text-overflow: ellipsis;
 }
 
 .toasts {

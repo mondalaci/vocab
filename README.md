@@ -79,8 +79,8 @@ pm2 logs vocab         # shows the hotkey it grabbed, and any load failure
 | --- | --- |
 | *hotkey* | show / hide the overlay (default `Ctrl+Alt+Shift+F12`) |
 | `Enter` | start a new translation — a fresh conversation, even mid-thread |
-| `Ctrl`+`Enter` / `Shift`+`Enter` | follow-up in the conversation on screen |
-| `Alt`+`Enter` | newline in the composer |
+| `Ctrl`+`Enter` | follow-up in the conversation on screen |
+| `Shift`+`Enter` | newline in the composer |
 | `Alt`+`C` | focus the composer from anywhere in the overlay |
 | `Alt`+`S` | say the session's word out loud — press again to stop |
 | `Ctrl+K` | session list |
