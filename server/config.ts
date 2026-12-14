@@ -34,7 +34,7 @@ export interface VocabConfig {
     player: string
     cache: boolean
   }
-  overlay: { url: string; scrim: number; hideOnBlur: boolean; skipTaskbar: boolean }
+  overlay: { url: string; hideOnBlur: boolean; skipTaskbar: boolean }
   chat: { maxHistory: number; extraInstructions: string }
 }
 

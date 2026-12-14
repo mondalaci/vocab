@@ -72,8 +72,6 @@ export default {
   overlay: {
     /** Where the window loads the UI from. Defaults to the local server. */
     url: '',
-    /** Dim behind the card, 0..1. */
-    scrim: 0.55,
     /** Hide the overlay when it loses focus (handy on a single screen). */
     hideOnBlur: false,
     /** Keep the window out of the taskbar and skip its entry in window lists. */

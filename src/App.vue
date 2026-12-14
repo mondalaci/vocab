@@ -460,8 +460,9 @@ onBeforeUnmount(() => {
 }
 
 /* The window's surface, like Slate's: opaque, square, and framed by one grey
-   pixel. A shadow is all the separation it gets, because nothing darkens the
-   screen behind it. */
+   pixel. The grey frame is the only separation there is: a shadow would be a
+   dark rectangle drawn on the screen behind, and nothing here may darken what
+   the overlay is floating over — the same reason the window has no scrim. */
 .card {
   position: relative;
   display: flex;
@@ -474,7 +475,6 @@ onBeforeUnmount(() => {
   background: var(--bg);
   border: 1px solid var(--edge);
   border-radius: 12px;
-  box-shadow: 0 20px 50px rgb(0 0 0 / 45%);
   overflow: hidden;
 }
 
@@ -612,7 +612,6 @@ onBeforeUnmount(() => {
   border-left: 2px solid var(--accent);
   border-radius: var(--radius-lg);
   font-size: 12px;
-  box-shadow: 0 12px 30px rgb(0 0 0 / 45%);
 }
 
 .toast--success {
