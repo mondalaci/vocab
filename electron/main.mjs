@@ -25,6 +25,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { loadConfig } from '../server/config.ts'
 import { createService } from '../server/service.ts'
 import { registerApi } from '../server/ipc.ts'
+import { waitForCompositor } from './compositor.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const projectRoot = path.resolve(here, '..')
@@ -218,9 +219,22 @@ if (!lock) {
   app.on('second-instance', () => show())
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   registerProtocol()
   registerTransport()
+
+  // Before the very first window exists. Chromium asks X for an ARGB visual
+  // once, while it sets up the visuals for that window, and gives a transparent
+  // window none when no compositing manager owns the screen yet — the window
+  // then comes out opaque and paints the whole display black around the card.
+  // Pm2 starts vocab at login, before Muffin has connected, which is exactly
+  // that window: see electron/compositor.mjs.
+  if (!(await waitForCompositor())) {
+    console.error(
+      '[overlay] no compositing manager on ' +
+        `${process.env.DISPLAY} — this window is opaque, so the screen behind it will be black`,
+    )
+  }
   createWindow()
 
   const registered = globalShortcut.register(hotkey, toggle)
