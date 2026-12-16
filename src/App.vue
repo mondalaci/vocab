@@ -244,17 +244,22 @@ async function toggleSpeech(): Promise<void> {
   } catch {
     /* nothing was playing, or nothing could be stopped — say the word anyway */
   }
-  await play(term.value || headwordOfLastAnswer())
+  const word = speakableWord()
+  if (!word) {
+    toast('Nothing English to say here.', 'info', 4000)
+    return
+  }
+  await play(word)
 }
 
 /**
- * Says the headword once the answer has arrived. The voice follows the look-up
+ * Says the English word once the answer has arrived. The voice follows the look-up
  * rather than racing it — you read the word, then hear it — and it stays quiet
  * when speech is switched off, because the settings already say so.
  */
 function autoSpeakAnswer(): void {
   if (!settings.autoSpeak || !settings.playOnHost || !status.value?.tts.available) return
-  const word = headwordOfLastAnswer()
+  const word = speakableWord()
   if (word) void play(word)
 }
 
@@ -292,11 +297,26 @@ function hide(): void {
   overlay?.hide()
 }
 
-/** Fallback for P when the session has no recorded term yet. */
-function headwordOfLastAnswer(): string {
+/**
+ * The word Alt+S and auto-speak say: the first `**bold**` word of the last
+ * answer, which is English by the prompt's convention — the headword in EN→HU,
+ * the first sense in HU→EN. Hungarian words are `__`-bolded and never spoken, so
+ * a HU→EN answer says its English equivalent instead of the word that was typed.
+ */
+function speakableWord(): string {
   const last = [...bubbles.value].reverse().find((bubble) => bubble.role === 'assistant')
-  const match = last ? /^\*\*(.+?)\*\*/m.exec(last.content) : null
-  return match?.[1]?.replace(/\*.*$/, '').trim() ?? ''
+  const bold = [...(last?.content ?? '').matchAll(/\*\*([^*\n]+?)\*\*/g)].map((match) =>
+    (match[1] ?? '').replace(/\*.*$/, '').trim(),
+  )
+  // A transcript from before the `__` convention still bolds the Hungarian
+  // headword with asterisks; it is the word that was typed, so skip it.
+  const typed = (term.value ?? '').toLowerCase()
+  const usable = direction.value === 'hu-en' && bold[0]?.toLowerCase() === typed ? bold.slice(1) : bold
+  const word = usable.find(Boolean)
+  if (word) return word
+  // An answer with no bold at all (an error, an old transcript) falls back to the
+  // typed term, which is only English in the EN→HU direction.
+  return direction.value === 'en-hu' ? (term.value ?? '') : ''
 }
 
 function focusComposer(): void {

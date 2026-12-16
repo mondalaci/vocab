@@ -63,9 +63,10 @@ The renderer build in `dist/` is *not* rebuilt by that: run `npm run build` afte
   window. A bare `xprop -root _NET_WM_CM_S0` claiming no compositor means nothing — that is a
   window property query and this is a selection; the module asks the X protocol directly.
 - **The prompt is the product, and its formatting is load-bearing.** Bold marks exactly the words
-  being translated, because the renderer turns every `<strong>` into a pronounce button; a stray bold
-  becomes a stray button. Explanations are English in both directions — the user asked for that
-  explicitly.
+  being translated, and its spelling marks the language: `**word**` is English and becomes a pronounce
+  button, `__word__` is Hungarian and stays a marked, unclickable strong (`lib/markdown.ts` turns it
+  into `strong.quiet`) — the voice mangles Hungarian, so it is never spoken. A stray bold becomes a
+  stray button. Explanations are English in both directions — the user asked for that explicitly.
 - **`config.mjs`, not `config.json`.** `config.example.mjs` holds the defaults *and* is imported as
   the default layer, so a new key must be added there too.
 - **Backticks inside the prompt template literal** in `server/prompt.ts` end the template string and

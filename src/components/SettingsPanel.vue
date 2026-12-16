@@ -61,7 +61,8 @@ function quit(): void {
         </SelectPortal>
       </SelectRoot>
       <p class="hint">
-        <kbd>Alt</kbd>+<kbd>S</kbd> says the session's word · click any bold word to hear just that word.
+        <kbd>Alt</kbd>+<kbd>S</kbd> says the answer's English word · click a bold English word to hear
+        just that one. Hungarian is never spoken.
       </p>
     </div>
 

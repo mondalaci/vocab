@@ -12,13 +12,17 @@ const emit = defineEmits<{ speak: [text: string] }>()
 const html = computed(() => renderMarkdown(props.content))
 
 /**
- * Only the words being translated get pronounced: the prompt bolds exactly those
- * (the headword, every sense's target word, both sides of a comparison), so a
- * click on any bold word speaks that word alone. Reading the whole answer aloud
+ * Only the words worth hearing get pronounced: the prompt bolds the English
+ * words with `**` (the headword, every English sense, both sides of a comparison)
+ * and the Hungarian ones with `__`, which `lib/markdown.ts` renders as a quiet
+ * strong. A click on an English word speaks that word alone; a Hungarian one is
+ * marked but never said — the voice mangles it. Reading the whole answer aloud
  * was never wanted.
  */
 function onClick(event: MouseEvent): void {
-  const bold = (event.target as HTMLElement | null)?.closest('strong')
+  const target = event.target as HTMLElement | null
+  if (target?.closest('.quiet')) return
+  const bold = target?.closest('strong')
   const word = bold?.textContent?.trim()
   if (!word) return
   event.stopPropagation()
@@ -68,18 +72,23 @@ function onClick(event: MouseEvent): void {
 .md :deep(strong) {
   color: var(--accent);
   font-weight: 600;
-  /* Every bold word is a pronounce button; say so on hover. */
+  /* Every **bold** word is a pronounce button; say so on hover. */
   cursor: pointer;
   border-radius: 3px;
 }
 
-.md :deep(strong:hover) {
+/* A Hungarian word: bold and marked, but not a button — it is never spoken. */
+.md :deep(strong.quiet) {
+  cursor: default;
+}
+
+.md :deep(strong:not(.quiet):hover) {
   text-decoration: underline;
   text-decoration-style: dotted;
   background: rgb(122 162 247 / 10%);
 }
 
-.md :deep(strong:active) {
+.md :deep(strong:not(.quiet):active) {
   background: rgb(122 162 247 / 22%);
 }
 

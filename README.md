@@ -86,11 +86,14 @@ bash scripts/overlay.sh   # run it by hand; it hides until the hotkey
 | `Ctrl+K` | session list |
 | `Ctrl+N` | new session |
 | `Esc` | stop a running look-up, else leave a panel, else hide |
-| click any **bold** word | hear *that word* — the initial word, a follow-up's new word, either side of a `vs` |
+| click any bold **English** word | hear *that word* — the initial word, a follow-up's new word, either side of a `vs` |
 
-**Pronunciations.** Every word the model translates is bold, and each bold word is its own button.
-Nothing reads the whole answer aloud — a paragraph of TTS is noise when you want one word. With
-**Say the word automatically** on (the default), the headword is spoken as soon as the answer arrives.
+**Pronunciations.** Every word the model translates is bold, but only the English ones are spoken: the
+model writes them with `**word**` and the Hungarian ones with `__word__`, which renders just as bold
+without becoming a button — the voice mangles Hungarian. Nothing reads the whole answer aloud — a
+paragraph of TTS is noise when you want one word. With **Say the word automatically** on (the
+default), the answer's English word is spoken as soon as it arrives: the headword in EN→HU, the first
+sense in HU→EN.
 
 **Follow-ups.** The thread keeps its direction and its history, so `vs haste`, `in what context`, or
 `give me three collocations` land where you expect. A later turn that introduces a new word gets the
