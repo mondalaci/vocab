@@ -1,10 +1,10 @@
 /**
  * Which way round is this message? Hungarian has enough fingerprints — its
  * digraphs, its diacritics and a handful of very common words — that a cheap
- * score beats spending a model call on the question. Text with no fingerprint
- * at all falls back to the left side of the pair — the language the user put
- * first — and the overlay shows a direction pill they can flip in one click,
- * so a wrong guess is never more than a tap away.
+ * score beats spending a model call on the question. A message with a real
+ * Hungarian fingerprint is Hungarian whatever the direction pill says; text
+ * with no fingerprint, or only a weak one, is the 'could be either' case, and
+ * there the pill decides — the side the user put first.
  */
 
 import type { Direction } from '../shared/protocol.js'
@@ -123,7 +123,10 @@ export function guessDirection(text: string, fallback: Direction = 'en-hu'): Gue
       reason: fallback === 'en-hu' ? 'ascii' : 'left side',
     }
   }
-  return { direction: 'en-hu', confidence: 'low', reason: reasons.join(' ') }
+  // A weak hint — one stopword, a suffix English words share too — is not enough
+  // to overrule the side the user put first. This is the 'could be either
+  // language' band: 'van', 'a', 'is' are Hungarian and English both.
+  return { direction: fallback, confidence: 'low', reason: reasons.join(' ') }
 }
 
 export function otherDirection(direction: Direction): Direction {

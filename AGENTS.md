@@ -69,6 +69,11 @@ The renderer build in `dist/` is *not* rebuilt by that: run `npm run build` afte
   stray button. Explanations are English in both directions — the user asked for that explicitly.
 - **`config.mjs`, not `config.json`.** `config.example.mjs` holds the defaults *and* is imported as
   the default layer, so a new key must be added there too.
+- **The direction pill is a preference, not an order.** The renderer sends the pill's direction with a
+  new look-up, but `server/service.ts` passes it to `guessDirection` as the *fallback*: a message with
+  a real Hungarian fingerprint (score ≥ 3) is Hungarian whatever the pill says, and the pill decides
+  only the ambiguous band — `hat`, `van`, `is`, a lone English word. Follow-ups use the stored
+  direction, so flipping the pill on an open thread does change it.
 - **Backticks inside the prompt template literal** in `server/prompt.ts` end the template string and
   break the build. Quote markers with single quotes instead.
 - **Gemini TTS only returns headerless PCM** (`response_format: 'pcm'`; `mp3` is a 400), which is why

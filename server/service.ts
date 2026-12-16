@@ -135,8 +135,12 @@ export function createService(config: VocabConfig, loaded: Loaded): Service {
     }
 
     if (!sessionId) {
-      const guess = guessDirection(text)
-      direction = forced ?? guess.direction
+      // The pill is a preference, not an order: text with any Hungarian
+      // fingerprint at all is read as Hungarian whatever the pill says, and the
+      // pill only decides what could be either language — which is also what
+      // `direction.ts` was written for.
+      const guess = guessDirection(text, forced ?? 'en-hu')
+      direction = guess.direction
       term = titleFrom(text)
       fresh = true
       const id = randomUUID()

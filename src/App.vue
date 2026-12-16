@@ -34,9 +34,9 @@ const overlay = window.overlay
 /**
  * The pair reads source-first with a two-headed arrow: translation goes both
  * ways, so the arrow cannot carry the direction, but the order can. Whichever
- * language is on the left is the one a look-up starts from — which is also the
- * rule the detector follows, since a word that exists in both languages is
- * read as the left one.
+ * language is on the left is the thread's source language, and it is also the
+ * tie-break the server uses: a word that is clearly one language decides for
+ * itself, and only a word that could be either is read as the left one.
  */
 const languagePair = computed(() => {
   const languages = status.value?.languages
@@ -392,7 +392,7 @@ onBeforeUnmount(() => {
           <strong class="head__title">vocab</strong>
           <button
             class="pill pill--dir"
-            :title="`Translate the other way round (${languagePair.source} is the source language)`"
+            :title="`Translate the other way round (${languagePair.source} is the source language, and wins when a word could be either)`"
             @click="flipDirection"
           >
             <span class="pill__side pill__side--source">{{ languagePair.source }}</span>

@@ -52,7 +52,8 @@ defineExpose({ focus: () => input.value?.focus() })
     <div v-if="!bubbles.length" class="empty">
       <p class="empty__lead">Type a word in either language.</p>
       <p class="empty__sub">
-        English or Hungarian — the direction is detected. <kbd>Enter</kbd> starts a new
+        English or Hungarian — the direction is detected, and the pill decides when a word could be
+        either. <kbd>Enter</kbd> starts a new
         translation, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> asks a follow-up like <em>vs haste</em>
         or <em>more examples</em> in the thread on screen, and
         <kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line.

@@ -88,6 +88,13 @@ bash scripts/overlay.sh   # run it by hand; it hides until the hotkey
 | `Esc` | stop a running look-up, else leave a panel, else hide |
 | click any bold **English** word | hear *that word* — the initial word, a follow-up's new word, either side of a `vs` |
 
+**Direction.** The pill in the header (`English ↔ magyar`) is the thread's direction and the source
+language of the answer. It is a preference, not an order: a word with any Hungarian fingerprint in it
+is read as Hungarian however the pill sits, and the pill decides only what could be either language —
+`hat`, `van`, `is`. The pill follows the thread, so a look-up that was detected as Hungarian flips it.
+If the model decides a message is clearly the other language, it answers that way and says so; the
+thread's stored direction does not change.
+
 **Pronunciations.** Every word the model translates is bold, but only the English ones are spoken: the
 model writes them with `**word**` and the Hungarian ones with `__word__`, which renders just as bold
 without becoming a button — the voice mangles Hungarian. Nothing reads the whole answer aloud — a
