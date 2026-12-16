@@ -1,4 +1,5 @@
-// pm2 start ecosystem.config.cjs
+// Not what the login session uses — `~/bin/init-session` runs scripts/overlay.sh
+// at login. Kept for a manual, supervised run: `pm2 start ecosystem.config.cjs`.
 //
 // One process: the Electron app is the whole program now. It owns the window,
 // the SQLite database, the OpenRouter streams and speech; there is no API server

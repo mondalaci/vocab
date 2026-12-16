@@ -23,7 +23,10 @@ npm run typecheck      # both TS projects, no output
 Always run `npm run typecheck` (or `npm run build`) before claiming a change works — the renderer and
 the main process are separate TS projects (`tsconfig.app.json`, `tsconfig.server.json`).
 
-There is one pm2 app now: `pm2 restart vocab`. `scripts/overlay.sh` rebuilds the main-process bundle
+There is one process now: `vocab`. The login session starts it (`~/bin/init-session`, log in
+`~/.local/state/vocab.log`); to restart it by hand, stop the running one and run `bash
+scripts/overlay.sh`.
+`scripts/overlay.sh` rebuilds the main-process bundle
 when `electron/`, `server/` or `shared/` is newer than it, so a restart is enough for backend edits.
 The renderer build in `dist/` is *not* rebuilt by that: run `npm run build` after touching `src/`.
 
@@ -45,17 +48,18 @@ The renderer build in `dist/` is *not* rebuilt by that: run `npm run build` afte
 
 ## Things that bite
 
-- **`ELECTRON_RUN_AS_NODE` is set on this machine**, in the shell and in the pm2 daemon. With it,
-  the Electron binary runs as plain Node: no window, no error. Always launch through
-  `scripts/overlay.sh`, which unsets it.
+- **`ELECTRON_RUN_AS_NODE` is set on this machine**, in the shell (and in the pm2 daemon, if one is
+  running). With it, the Electron binary runs as plain Node: no window, no error. Always launch
+  through `scripts/overlay.sh`, which unsets it — `~/bin/init-session` does the same before starting
+  the app at login.
 - **The app must set its own `userData` and app name before `whenReady`.** Run as a bare script,
   Electron calls itself "Electron" and shares `~/.config/Electron` with other Electron apps — whose
   single-instance lock then makes this one quit silently on startup.
 - **A transparent window is only transparent if the compositor was there first.** Chromium asks X
   for an ARGB visual once, while it builds the visuals for its first window; with no compositing
   manager owning `_NET_WM_CM_S<screen>` yet it hands out a 24-bit one, and the window paints the
-  whole screen black around the card. Pm2 starts vocab at login, before Muffin has connected, so
-  `electron/main.mjs` waits for the compositor (`electron/compositor.mjs`) before creating the
+  whole screen black around the card. The session starts vocab at login, before Muffin has connected,
+  so `electron/main.mjs` waits for the compositor (`electron/compositor.mjs`) before creating the
   window. A bare `xprop -root _NET_WM_CM_S0` claiming no compositor means nothing — that is a
   window property query and this is a selection; the module asks the X protocol directly.
 - **The prompt is the product, and its formatting is load-bearing.** Bold marks exactly the words

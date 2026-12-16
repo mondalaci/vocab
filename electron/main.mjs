@@ -227,8 +227,8 @@ app.whenReady().then(async () => {
   // once, while it sets up the visuals for that window, and gives a transparent
   // window none when no compositing manager owns the screen yet — the window
   // then comes out opaque and paints the whole display black around the card.
-  // Pm2 starts vocab at login, before Muffin has connected, which is exactly
-  // that window: see electron/compositor.mjs.
+  // The session starts vocab at login, before Muffin has connected, which is
+  // exactly that window: see electron/compositor.mjs.
   if (!(await waitForCompositor())) {
     console.error(
       '[overlay] no compositing manager on ' +

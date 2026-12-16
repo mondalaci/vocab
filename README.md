@@ -57,17 +57,17 @@ cd vocab
 npm install
 cp config.example.mjs config.mjs    # then put your key in it
 npm run build
-pm2 start ecosystem.config.cjs      # or: npm start, plus npm run overlay in another terminal
-pm2 save
+npm start                           # the overlay, hidden until its hotkey
 ```
 
 OpenRouter key: `openrouter.apiKey` in `config.mjs`, or `OPENROUTER_API_KEY` in the environment.
 
-One pm2 app, `vocab`, and it is the whole program: the window and the backend behind it.
+One process, `vocab`, and it is the whole program: the window and the backend behind it. The login
+session starts it (`~/bin/init-session`), hidden, with its output in
+`~/.local/state/vocab.log`; nothing of it is on screen until the hotkey.
 
 ```bash
-pm2 restart vocab      # after a rebuild, or after editing a module it imports
-pm2 logs vocab         # shows the hotkey it grabbed, and any load failure
+bash scripts/overlay.sh   # run it by hand; it hides until the hotkey
 ```
 
 `scripts/overlay.sh` re-bundles the main process when its sources are newer than
@@ -147,8 +147,8 @@ server/config.ts       config.mjs loading and defaults
 
 | Symptom | Fix |
 | --- | --- |
-| The hotkey does nothing | Another app already owns it — `pm2 logs vocab-overlay` says so. Change `hotkey` in `config.mjs` and restart. |
-| The window is blank, or says "No build yet" | `npm run build`; the app loads `dist/` at startup, so a rebuild needs `pm2 restart vocab` too. |
+| The hotkey does nothing | Another app already owns it — `~/.local/state/vocab.log` says so. Change `hotkey` in `config.mjs` and restart. |
+| The window is blank, or says "No build yet" | `npm run build`; the app loads `dist/` at startup, so a rebuild needs a restart too. |
 | No window, though the process runs | `ELECTRON_RUN_AS_NODE=1` in the environment makes Electron behave as plain Node. `scripts/overlay.sh` unsets it; do not launch the binary directly. |
 | The overlay quits right after starting | Its `userData` and single-instance lock collided with another Electron app. `main.mjs` sets both before `whenReady` — keep it that way. |
 | Nothing is heard | `tts.playOnHost` off, or no player installed. Settings shows which one was found. |
