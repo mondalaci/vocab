@@ -223,9 +223,12 @@ function quit(): void {
 }
 
 .switch {
+  display: flex;
   flex: none;
+  align-items: center;
   width: 36px;
   height: 20px;
+  padding: 2px;
   background: var(--field);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -243,7 +246,6 @@ function quit(): void {
   display: block;
   width: 14px;
   height: 14px;
-  margin-left: 2px;
   background: var(--muted);
   border-radius: 50%;
   transition:
